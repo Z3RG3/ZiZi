@@ -28,3 +28,23 @@ export function calculateSquaresToEstimate(squareCount, unitSizeMinutes) {
     if (estMins === 0) return `${estHours}h`;
     return `${estHours}h ${estMins}m`;
 }
+/**
+ * Calculates a strictly rectangular grid grouped by 7 weekdays.
+ * Automatically wraps a single day onto 2+ rows if squaresPerDay exceeds maxCols.
+ */
+export function calculateSmartWeeklyDimensions(totalSquares, maxCols = 18) {
+  const days = 7;
+  if (!totalSquares || totalSquares <= 0) {
+    return { cols: 1, rowsPerDay: 1, totalRows: days };
+  }
+
+  const squaresPerDay = Math.ceil(totalSquares / days);
+  const rowsPerDay = Math.max(1, Math.ceil(squaresPerDay / maxCols));
+  const cols = Math.max(1, Math.ceil(squaresPerDay / rowsPerDay));
+
+  return {
+    cols,
+    rowsPerDay,
+    totalRows: days * rowsPerDay,
+  };
+}

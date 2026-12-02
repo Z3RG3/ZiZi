@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import {
   calculateTotalSquares,
-  calculateGridDimensions,
   calculateSquaresToEstimate,
+  calculateSmartWeeklyDimensions
 } from './utils/gridUtils';
 import GridCalculator from './components/GridCalculator';
 import ColorLegend from './components/ColorLegend';
@@ -59,8 +59,8 @@ export default function App() {
 
   // Derived values - gridUtils.js & Rectangular Grid calculations
   const totalSquares = calculateTotalSquares(tracker.totalHours, tracker.unitSize);
-  const { cols, rows } = calculateGridDimensions(totalSquares);
-  const rectangularTotalSquares = cols * rows;
+  const { cols, rowsPerDay, totalRows } = calculateSmartWeeklyDimensions(totalSquares);
+  const rectangularTotalSquares = cols * totalRows;
 
   const filledSquaresCount = Object.keys(tracker.gridState).length;
   const formattedTotalTime = calculateSquaresToEstimate(rectangularTotalSquares, tracker.unitSize);
@@ -76,7 +76,7 @@ export default function App() {
         <div>
           <h1 style={{ margin: '0 0 6px 0' }}>{tracker.title}</h1>
           <p style={{ margin: 0, color: '#cbd5e1' }}>
-            Logged: <strong>{formattedLoggedTime}</strong> / {formattedTotalTime} ({cols}x{rows} grid)
+            Logged: <strong>{formattedLoggedTime}</strong> / {formattedTotalTime} ({cols}x{rowsPerDay} grid)
           </p>
         </div>
 
@@ -159,7 +159,7 @@ export default function App() {
       {/* Strictly Rectangular Working Grid */}
       <WorkingGrid
         cols={cols}
-        rows={rows}
+        rowsPerDay={rowsPerDay}
         gridState={tracker.gridState}
         tasks={tracker.tasks}
         activeTaskId={tracker.activeTaskId}

@@ -1,17 +1,16 @@
-export default function WorkingGrid({ cols, rows, gridState, tasks, activeTaskId, onSquareClick }) {
-    const rectangularTotal = cols * rows;
-    const squares = Array.from({ length: rectangularTotal }, (_, index) => index);
-  
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+export default function WorkingGrid({ cols, rowsPerDay = 1, gridState, tasks, onSquareClick }) {
   const getTaskColor = (taskId) => {
     const task = tasks.find((t) => t.id === taskId);
-    return task ? task.color : '#f1f5f9'; // Soft paper-like empty color
+    return task ? task.color : '#f8fafc';
   };
 
   return (
     <div
       style={{
-        display: 'grid',
-        gridTemplateColumns: `repeat(${cols}, 22px)`,
+        display: 'flex',
+        flexDirection: 'column',
         gap: '5px',
         padding: '20px',
         background: '#f1e3b1',
@@ -21,33 +20,65 @@ export default function WorkingGrid({ cols, rows, gridState, tasks, activeTaskId
         width: 'fit-content',
       }}
     >
-      {squares.map((index) => {
-        const assignedTaskId = gridState[index];
-        const backgroundColor = assignedTaskId ? getTaskColor(assignedTaskId) : '#f8fafc';
+      {WEEKDAYS.map((day, dayIndex) =>
+        Array.from({ length: rowsPerDay }, (_, subRow) => {
+          const globalRow = dayIndex * rowsPerDay + subRow;
 
-        return (
-          <button
-            key={index}
-            onClick={() => onSquareClick(index)}
-            title={`Square ${index + 1}`}
-            style={{
-              width: '22px',
-              height: '22px',
-              backgroundColor: backgroundColor,
-              border: assignedTaskId ? 'none' : '1px dashed #cbd5e1', // Dashed border for empty notebook squares!
-              borderRadius: '4px',
-                /* TODO: Custom abstract fill shapes (blob, circle, organic squircle)
-                    We can map each square index to a deterministic or random preset:
-                    e.g., borderRadius: assignedTaskId ? getRandomBlobRadius(index) : '4px'
-                    or render an inline <svg> shape inside the button when assignedTaskId is truthy */
-              cursor: 'pointer',
-              transition: 'transform 0.1s ease, background-color 0.1s ease',
-            }}
-            onMouseEnter={(e) => (e.target.style.transform = 'scale(1.1)')}
-            onMouseLeave={(e) => (e.target.style.transform = 'scale(1)')}
-          />
-        );
-      })}
+          return (
+            <div
+              key={`${day}-${subRow}`}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+              }}
+            >
+              {/* Show weekday label on the first row of each day, keep spacer on wrapped rows */}
+              <span
+                style={{
+                  width: '30px',
+                  fontSize: '12px',
+                  fontWeight: '700',
+                  color: '#475569',
+                  textAlign: 'right',
+                  userSelect: 'none',
+                }}
+              >
+                {subRow === 0 ? day : ''}
+              </span>
+
+              <div style={{ display: 'flex', gap: '5px' }}>
+                {Array.from({ length: cols }, (_, colIndex) => {
+                  const index = globalRow * cols + colIndex;
+                  const assignedTaskId = gridState[index];
+                  const backgroundColor = assignedTaskId
+                    ? getTaskColor(assignedTaskId)
+                    : '#f8fafc';
+
+                  return (
+                    <button
+                      key={index}
+                      onClick={() => onSquareClick(index)}
+                      title={`${day} — Block ${subRow * cols + colIndex + 1}`}
+                      style={{
+                        width: '22px',
+                        height: '22px',
+                        backgroundColor,
+                        border: assignedTaskId ? 'none' : '1px dashed #cbd5e1',
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                        transition: 'transform 0.1s ease, background-color 0.1s ease',
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.1)')}
+                      onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })
+      )}
     </div>
   );
 }
